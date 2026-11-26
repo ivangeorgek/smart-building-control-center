@@ -37,6 +37,8 @@ public class BuildingsApiIntegrationTests
         Assert.Equal(12, statistics.TotalRooms);
         Assert.Equal(1, statistics.OccupiedRooms);
         Assert.Equal(11, statistics.UnoccupiedRooms);
+        Assert.Equal(statistics.TotalRooms,
+            statistics.OccupiedRooms + statistics.UnoccupiedRooms);
         Assert.InRange(statistics.OccupancyPercentage, 8.33, 8.34);
     }
 }
