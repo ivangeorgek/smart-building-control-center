@@ -44,4 +44,20 @@ public class FloorsApiIntegrationTests
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(2, 0)]
+    [InlineData(3, 0)]
+    public async Task GetOccupiedRoomCountByFloor_ShouldReturnCorrectCount(
+        int floorNumber, int expectedCount)
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/floors/{floorNumber}/occupied-count");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var count = await response.Content.ReadFromJsonAsync<int>();
+        Assert.Equal(expectedCount, count);
+    }
 }
