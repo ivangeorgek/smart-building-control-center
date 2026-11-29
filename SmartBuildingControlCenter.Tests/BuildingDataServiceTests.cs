@@ -134,6 +134,35 @@ public class BuildingDataServiceTests
     }
 
     [Fact]
+    public void SetRoomTemperature_ShouldUpdateTemperature_WhenRoomExists()
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        // Act
+        var result = service.SetRoomTemperature(101, 22.5);
+
+        // Assert
+        Assert.True(result);
+        var room = service.GetRoomByNumber(101);
+        Assert.NotNull(room);
+        Assert.Equal(22.5, room.TemperatureCelsius);
+    }
+
+    [Fact]
+    public void SetRoomTemperature_ShouldReturnFalse_WhenRoomDoesNotExist()
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        // Act
+        var result = service.SetRoomTemperature(999, 22.5);
+
+        // Assert
+        Assert.False(result);
+    }
+
+    [Fact]
     public void GetOccupiedRoomCount_ShouldReturnOneInitially()
     {
         var service = new BuildingDataService();

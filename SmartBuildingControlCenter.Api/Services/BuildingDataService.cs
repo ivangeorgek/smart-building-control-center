@@ -52,6 +52,18 @@ public class BuildingDataService
         return true;
     }
 
+    public bool SetRoomTemperature(int roomNumber, double temperatureCelsius)
+    {
+        var room = GetRoomByNumber(roomNumber);
+        if (room == null)
+        {
+            return false;
+        }
+
+        room.TemperatureCelsius = temperatureCelsius;
+        return true;
+    }
+
     public int GetOccupiedRoomCount()
     {
         var rooms = GetRooms();
