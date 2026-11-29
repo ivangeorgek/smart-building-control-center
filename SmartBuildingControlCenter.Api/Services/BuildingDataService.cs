@@ -11,45 +11,6 @@ public class BuildingDataService
         _buildings = CreateInitialBuildings();
     }
 
-    private List<Building> CreateInitialBuildings()
-    {
-        List<Building> buildings = new();
-
-        var techTowerBuilding = new Building
-        {
-            Name = "Tech Tower",
-            IsOccupied = true,
-        };
-
-        techTowerBuilding.Floors.Add(new Floor { Number = 1, Name = "First Floor" });
-        techTowerBuilding.Floors.Add(new Floor { Number = 2, Name = "Second Floor" });
-        techTowerBuilding.Floors.Add(new Floor { Number = 3, Name = "Third Floor" });
-
-        var firstFloor = techTowerBuilding.Floors[0];
-        var secondFloor = techTowerBuilding.Floors[1];
-        var thirdFloor = techTowerBuilding.Floors[2];
-
-        firstFloor.Rooms.Add(new Room
-        {
-            Number = 101,
-            Name = "Meeting Room",
-            IsOccupied = false
-        });
-        firstFloor.Rooms.Add(new Room
-        {
-            Number = 102,
-            Name = "Open Office",
-            IsOccupied = true
-        });
-
-        AddRoomsToFloor(firstFloor, 103, 104);
-        AddRoomsToFloor(secondFloor, 201, 204);
-        AddRoomsToFloor(thirdFloor, 301, 304);
-
-        buildings.Add(techTowerBuilding);
-        return buildings;
-    }
-
     public List<Building> GetBuildings()
     {
         return _buildings;
@@ -91,28 +52,6 @@ public class BuildingDataService
         return true;
     }
 
-    private void AddRoomsToFloor(Floor floor, int startRoomNumber, int endRoomNumber)
-    {
-        for (int roomNumber = startRoomNumber;
-             roomNumber <= endRoomNumber;
-             roomNumber++)
-        {
-            var newRoom = new Room
-            {
-                Number = roomNumber,
-                Name = $"Room {roomNumber}",
-            };
-            floor.Rooms.Add(newRoom);
-        }
-    }
-
-    private double CalculateOccupancyPercentage(int occupied, int total)
-    {
-        if (total == 0)
-            return 0;
-        return (double)occupied / total * 100;
-    }
-
     public int GetOccupiedRoomCount()
     {
         var rooms = GetRooms();
@@ -136,15 +75,8 @@ public class BuildingDataService
             TotalRooms = totalRooms,
             OccupiedRooms = occupiedRooms,
             UnoccupiedRooms = totalRooms - occupiedRooms,
-            OccupancyPercentage = GetOccupancyPercentage()
+            OccupancyPercentage = CalculateOccupancyPercentage(occupiedRooms, totalRooms)
         };
-    }
-
-    private Floor? GetFloorByNumber(int floorNumber)
-    {
-        return _buildings
-            .SelectMany(building => building.Floors)
-            .FirstOrDefault(floor => floor.Number == floorNumber);
     }
 
     public int? GetOccupiedRoomCountByFloor(int floorNumber)
@@ -158,7 +90,9 @@ public class BuildingDataService
         var floor = GetFloorByNumber(floorNumber);
 
         if (floor == null)
+        {
             return null;
+        }
 
         var totalRooms = floor.Rooms.Count;
         var occupiedRooms = floor.Rooms.Count(room => room.IsOccupied);
@@ -173,5 +107,76 @@ public class BuildingDataService
             UnoccupiedRooms = totalRooms - occupiedRooms,
             OccupancyPercentage = occupancyPercentage
         };
+    }
+
+    private Floor? GetFloorByNumber(int floorNumber)
+    {
+        return _buildings
+            .SelectMany(building => building.Floors)
+            .FirstOrDefault(floor => floor.Number == floorNumber);
+    }
+
+    private double CalculateOccupancyPercentage(int occupied, int total)
+    {
+        if (total == 0)
+        {
+            return 0;
+        }
+
+        return (double)occupied / total * 100;
+    }
+
+    private List<Building> CreateInitialBuildings()
+    {
+        List<Building> buildings = new();
+
+        var techTowerBuilding = new Building
+        {
+            Name = "Tech Tower",
+            IsOccupied = true,
+        };
+
+        techTowerBuilding.Floors.Add(new Floor { Number = 1, Name = "First Floor" });
+        techTowerBuilding.Floors.Add(new Floor { Number = 2, Name = "Second Floor" });
+        techTowerBuilding.Floors.Add(new Floor { Number = 3, Name = "Third Floor" });
+
+        var firstFloor = techTowerBuilding.Floors[0];
+        var secondFloor = techTowerBuilding.Floors[1];
+        var thirdFloor = techTowerBuilding.Floors[2];
+
+        firstFloor.Rooms.Add(new Room
+        {
+            Number = 101,
+            Name = "Meeting Room",
+            IsOccupied = false
+        });
+        firstFloor.Rooms.Add(new Room
+        {
+            Number = 102,
+            Name = "Open Office",
+            IsOccupied = true
+        });
+
+        AddRoomsToFloor(firstFloor, 103, 104);
+        AddRoomsToFloor(secondFloor, 201, 204);
+        AddRoomsToFloor(thirdFloor, 301, 304);
+
+        buildings.Add(techTowerBuilding);
+        return buildings;
+    }
+
+    private void AddRoomsToFloor(Floor floor, int startRoomNumber, int endRoomNumber)
+    {
+        for (int roomNumber = startRoomNumber;
+             roomNumber <= endRoomNumber;
+             roomNumber++)
+        {
+            var newRoom = new Room
+            {
+                Number = roomNumber,
+                Name = $"Room {roomNumber}",
+            };
+            floor.Rooms.Add(newRoom);
+        }
     }
 }
