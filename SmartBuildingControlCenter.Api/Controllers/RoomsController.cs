@@ -52,4 +52,13 @@ public class RoomsController : ControllerBase
     {
         return _buildingDataService.GetOccupancyPercentage();
     }
+
+    [HttpPut("{number:int}/temperature")]
+    public IActionResult SetRoomTemperature(
+        int number, [FromBody] double temperatureCelsius)
+    {
+        return _buildingDataService.SetRoomTemperature(number, temperatureCelsius)
+            ? NoContent()
+            : NotFound();
+    }
 }

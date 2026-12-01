@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using SmartBuildingControlCenter.Api.Models;
 
 namespace SmartBuildingControlCenter.Tests;
 
@@ -66,5 +67,43 @@ public class RoomsApiIntegrationTests
         Assert.Equal(HttpStatusCode.OK, afterResponse.StatusCode);
         var countAfter = await afterResponse.Content.ReadFromJsonAsync<int>();
         Assert.Equal(countBefore, countAfter);
+    }
+
+    [Fact]
+    public async Task SetRoomTemperature_ShouldUpdateRoomTemperature()
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        // Act
+        var updateTempResponse = await client.PutAsJsonAsync("/api/rooms/101/temperature", 22.5);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, updateTempResponse.StatusCode);
+
+        // Act
+        var getRoomResponse = await client.GetAsync("/api/rooms/101");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, getRoomResponse.StatusCode);
+
+        var updatedRoom = await getRoomResponse.Content.ReadFromJsonAsync<Room>();
+        Assert.NotNull(updatedRoom);
+        Assert.Equal(22.5, updatedRoom.TemperatureCelsius);
+    }
+
+    [Fact]
+    public async Task SetRoomTemperature_ShouldReturnNotFound_WhenRoomDoesNotExist()
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        // Act
+        var updateTempResponse = await client.PutAsJsonAsync("/api/rooms/999/temperature", 22.5);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, updateTempResponse.StatusCode);
     }
 }
