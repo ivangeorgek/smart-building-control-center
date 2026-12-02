@@ -4,6 +4,9 @@ namespace SmartBuildingControlCenter.Api.Services;
 
 public class BuildingDataService
 {
+    private const double MinTemperatureCelsius = -40.0;
+    private const double MaxTemperatureCelsius = 80.0;
+
     private readonly List<Building> _buildings;
 
     public BuildingDataService()
@@ -52,16 +55,22 @@ public class BuildingDataService
         return true;
     }
 
-    public bool SetRoomTemperature(int roomNumber, double temperatureCelsius)
+    public RoomTemperatureUpdateResult SetRoomTemperature(int roomNumber, double temperatureCelsius)
     {
         var room = GetRoomByNumber(roomNumber);
+
         if (room == null)
         {
-            return false;
+            return RoomTemperatureUpdateResult.RoomNotFound;
+        }
+
+        if (temperatureCelsius is not (>= MinTemperatureCelsius and <= MaxTemperatureCelsius))
+        {
+            return RoomTemperatureUpdateResult.InvalidTemperature;
         }
 
         room.TemperatureCelsius = temperatureCelsius;
-        return true;
+        return RoomTemperatureUpdateResult.Success;
     }
 
     public int GetOccupiedRoomCount()

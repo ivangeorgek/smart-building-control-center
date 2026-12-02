@@ -106,4 +106,27 @@ public class RoomsApiIntegrationTests
         // Assert
         Assert.Equal(HttpStatusCode.NotFound, updateTempResponse.StatusCode);
     }
+
+    [Fact]
+    public async Task SetRoomTemperature_ShouldReturnBadRequest_WhenTemperatureIsInvalid()
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        // Act
+        var updateTempResponse = await client.PutAsJsonAsync("/api/rooms/101/temperature", 100.0);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, updateTempResponse.StatusCode);
+
+        // Act
+        var getRoomResponse = await client.GetAsync("/api/rooms/101");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, getRoomResponse.StatusCode);
+        var updatedRoom = await getRoomResponse.Content.ReadFromJsonAsync<Room>();
+        Assert.NotNull(updatedRoom);
+        Assert.Null(updatedRoom.TemperatureCelsius);
+    }
 }

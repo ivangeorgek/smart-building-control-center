@@ -133,24 +133,58 @@ public class BuildingDataServiceTests
         Assert.True(existingRoom.IsOccupied);
     }
 
-    [Fact]
-    public void SetRoomTemperature_ShouldUpdateTemperature_WhenRoomExists()
+    [Theory]
+    [InlineData(22.5)]
+    [InlineData(-40.0)]
+    [InlineData(80.0)]
+    [InlineData(-39.999)]
+    [InlineData(79.999)]
+    public void SetRoomTemperature_ShouldUpdateTemperature_WhenTemperatureIsValid(
+        double temperatureCelsius)
     {
         // Arrange
         var service = new BuildingDataService();
 
         // Act
-        var result = service.SetRoomTemperature(101, 22.5);
+        var result = service.SetRoomTemperature(101, temperatureCelsius);
 
         // Assert
-        Assert.True(result);
+        Assert.Equal(RoomTemperatureUpdateResult.Success, result);
+
         var room = service.GetRoomByNumber(101);
+
         Assert.NotNull(room);
-        Assert.Equal(22.5, room.TemperatureCelsius);
+        Assert.Equal(temperatureCelsius, room.TemperatureCelsius);
+    }
+
+    [Theory]
+    [InlineData(-40.001)]
+    [InlineData(80.001)]
+    [InlineData(-100.0)]
+    [InlineData(100.0)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void SetRoomTemperature_ShouldRejectUpdate_WhenTemperatureIsInvalid(
+        double temperatureCelsius)
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        // Act
+        var result = service.SetRoomTemperature(101, temperatureCelsius);
+
+        // Assert
+        Assert.Equal(RoomTemperatureUpdateResult.InvalidTemperature, result);
+
+        var room = service.GetRoomByNumber(101);
+
+        Assert.NotNull(room);
+        Assert.Null(room.TemperatureCelsius);
     }
 
     [Fact]
-    public void SetRoomTemperature_ShouldReturnFalse_WhenRoomDoesNotExist()
+    public void SetRoomTemperature_ShouldReturnRoomNotFound_WhenRoomDoesNotExist()
     {
         // Arrange
         var service = new BuildingDataService();
@@ -159,7 +193,70 @@ public class BuildingDataServiceTests
         var result = service.SetRoomTemperature(999, 22.5);
 
         // Assert
-        Assert.False(result);
+        Assert.Equal(RoomTemperatureUpdateResult.RoomNotFound, result);
+    }
+
+    [Fact]
+    public void SetRoomTemperature_ShouldReplaceExistingTemperature_WhenTemperatureIsValid()
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        var initialResult = service.SetRoomTemperature(101, 22.5);
+
+        Assert.Equal(RoomTemperatureUpdateResult.Success, initialResult);
+
+        // Act
+        var result = service.SetRoomTemperature(101, 25.5);
+
+        // Assert
+        Assert.Equal(RoomTemperatureUpdateResult.Success, result);
+
+        var room = service.GetRoomByNumber(101);
+
+        Assert.NotNull(room);
+        Assert.Equal(25.5, room.TemperatureCelsius);
+    }
+
+    [Theory]
+    [InlineData(-50.0)]
+    [InlineData(100.0)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void SetRoomTemperature_ShouldPreserveExistingTemperature_WhenTemperatureIsInvalid(
+        double temperatureCelsius)
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        var initialResult = service.SetRoomTemperature(101, 22.5);
+
+        Assert.Equal(RoomTemperatureUpdateResult.Success, initialResult);
+
+        // Act
+        var result = service.SetRoomTemperature(101, temperatureCelsius);
+
+        // Assert
+        Assert.Equal(RoomTemperatureUpdateResult.InvalidTemperature, result);
+
+        var room = service.GetRoomByNumber(101);
+
+        Assert.NotNull(room);
+        Assert.Equal(22.5, room.TemperatureCelsius);
+    }
+
+    [Fact]
+    public void SetRoomTemperature_ShouldReturnRoomNotFound_WhenRoomDoesNotExistAndTemperatureIsInvalid()
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        // Act
+        var result = service.SetRoomTemperature(999, double.NaN);
+
+        // Assert
+        Assert.Equal(RoomTemperatureUpdateResult.RoomNotFound, result);
     }
 
     [Fact]

@@ -57,8 +57,18 @@ public class RoomsController : ControllerBase
     public IActionResult SetRoomTemperature(
         int number, [FromBody] double temperatureCelsius)
     {
-        return _buildingDataService.SetRoomTemperature(number, temperatureCelsius)
-            ? NoContent()
-            : NotFound();
+        var result = _buildingDataService.SetRoomTemperature(number, temperatureCelsius);
+        return result switch
+        {
+            RoomTemperatureUpdateResult.Success
+                => NoContent(),
+            RoomTemperatureUpdateResult.RoomNotFound
+                => NotFound($"Room {number} not found."),
+            RoomTemperatureUpdateResult.InvalidTemperature
+                => BadRequest("Invalid temperature."),
+            _ =>
+                throw new InvalidOperationException(
+                    $"Unexpected temperature update result: {result}")
+        };
     }
 }
