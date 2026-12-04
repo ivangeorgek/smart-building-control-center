@@ -86,6 +86,13 @@ public class BuildingDataService
         return CalculateOccupancyPercentage(occupiedRoomCount, totalRoomCount);
     }
 
+    public double? GetAverageRoomTemperature()
+    {
+        var rooms = GetRooms();
+        var allTemperatures = rooms.Select(room => room.TemperatureCelsius);
+        return allTemperatures.Average();
+    }
+
     public BuildingStatistics GetBuildingStatistics()
     {
         var totalRooms = GetRooms().Count;

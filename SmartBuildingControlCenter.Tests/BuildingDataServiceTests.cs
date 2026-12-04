@@ -328,6 +328,51 @@ public class BuildingDataServiceTests
     }
 
     [Fact]
+    public void GetAverageRoomTemperature_ShouldReturnNull_WhenNoReadingsExist()
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        // Act
+        var averageRoomTemperature = service.GetAverageRoomTemperature();
+
+        // Assert
+        Assert.Null(averageRoomTemperature);
+    }
+
+    [Fact]
+    public void GetAverageRoomTemperature_ShouldCalculateAverage_WhenReadingsExist()
+    {
+        // Arrange
+        var service = new BuildingDataService();
+        service.SetRoomTemperature(101, 22);
+        service.SetRoomTemperature(102, 24);
+        service.SetRoomTemperature(103, 20);
+
+        // Act
+        var averageRoomTemperature = service.GetAverageRoomTemperature();
+
+        // Assert
+        Assert.Equal(22, averageRoomTemperature);
+    }
+
+    [Fact]
+    public void GetAverageRoomTemperature_ShouldIncludeZeroTemperature()
+    {
+        // Arrange
+        var service = new BuildingDataService();
+
+        service.SetRoomTemperature(101, 0);
+        service.SetRoomTemperature(102, 20);
+
+        // Act
+        var averageRoomTemperature = service.GetAverageRoomTemperature();
+
+        // Assert
+        Assert.Equal(10, averageRoomTemperature);
+    }
+
+    [Fact]
     public void GetBuildingStatistics_ShouldReturnCorrectInitialStatistics()
     {
         var service = new BuildingDataService();
