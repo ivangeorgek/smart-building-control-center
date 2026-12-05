@@ -53,6 +53,13 @@ public class RoomsController : ControllerBase
         return _buildingDataService.GetOccupancyPercentage();
     }
 
+    [HttpGet("average-temperature")]
+    public IActionResult GetAverageRoomTemperature()
+    {
+        var averageTemperature = _buildingDataService.GetAverageRoomTemperature();
+        return new JsonResult(averageTemperature);
+    }
+
     [HttpPut("{number:int}/temperature")]
     public IActionResult SetRoomTemperature(
         int number, [FromBody] double temperatureCelsius)

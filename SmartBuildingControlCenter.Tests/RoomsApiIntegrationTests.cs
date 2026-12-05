@@ -129,4 +129,44 @@ public class RoomsApiIntegrationTests
         Assert.NotNull(updatedRoom);
         Assert.Null(updatedRoom.TemperatureCelsius);
     }
+
+    [Fact]
+    public async Task GetAverageRoomTemperature_ShouldReturnNull_WhenNoReadingsExist()
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        // Act
+        var response = await client.GetAsync("/api/rooms/average-temperature");
+        var content = await response.Content.ReadAsStringAsync();
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("null", content);
+    }
+
+    [Fact]
+    public async Task GetAverageRoomTemperature_ShouldReturnAverage_WhenReadingsExist()
+    {
+        // Arrange
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        var response101 = await client.PutAsJsonAsync("/api/rooms/101/temperature", 22);
+        var response102 = await client.PutAsJsonAsync("/api/rooms/102/temperature", 24);
+        var response103 = await client.PutAsJsonAsync("/api/rooms/103/temperature", 20);
+
+        Assert.Equal(HttpStatusCode.NoContent, response101.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response102.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response103.StatusCode);
+
+        // Act
+        var response = await client.GetAsync("/api/rooms/average-temperature");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var averageTemp = await response.Content.ReadFromJsonAsync<double?>();
+        Assert.Equal(22, averageTemp);
+    }
 }
